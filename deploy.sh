@@ -14,7 +14,7 @@ git reset --hard origin/main
 
 echo "=== 2. Building New Docker Image (Zero-Downtime) ==="
 docker build \
-  --build-arg NEXT_PUBLIC_API_URL=https://ozdemirapi.gokdemirtech.com/api \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.ozdemirmakina.com/api \
   -t ${APP_NAME}:latest .
 
 if grep -q ":${BLUE_PORT}" "${UPSTREAM_FILE}" 2>/dev/null; then
@@ -35,7 +35,7 @@ docker run -d \
   --name ${APP_NAME}-${TARGET_COLOR} \
   --restart always \
   -p 127.0.0.1:${TARGET_PORT}:3000 \
-  -e NEXT_PUBLIC_API_URL=https://ozdemirapi.gokdemirtech.com/api \
+  -e NEXT_PUBLIC_API_URL=https://api.ozdemirmakina.com/api \
   ${APP_NAME}:latest
 
 echo "=== 4. Waiting for Health Check on 127.0.0.1:${TARGET_PORT} ==="
