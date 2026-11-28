@@ -49,8 +49,14 @@ if [ "${HEALTHY}" -ne 1 ]; then
 fi
 
 echo "=== 4. Trafik yeni container'a aktarılıyor (kesintisiz) ==="
+PREV_UPSTREAM=$(cat "${UPSTREAM_FILE}" 2>/dev/null || true)
 echo "server 127.0.0.1:${TARGET_PORT};" > "${UPSTREAM_FILE}"
-sudo -n nginx -t && sudo -n systemctl reload nginx
+if ! sudo -n nginx -t >/dev/null 2>&1 || ! sudo -n systemctl reload nginx; then
+  echo "HATA: Nginx yeniden yuklenemedi (sifresiz sudo izni yok?). Eski surum yayinda birakiliyor."
+  echo "${PREV_UPSTREAM}" > "${UPSTREAM_FILE}"
+  docker rm -f ${APP_NAME}-${TARGET_COLOR} 2>/dev/null || true
+  exit 1
+fi
 
 echo "=== 5. Eski container kapatılıyor ==="
 sleep 2
